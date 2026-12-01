@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "vgpu": "^0.3.0"
+  },
+  "allowScripts": {
+    "webgpu@0.4.0": true,
+    "vgpu@0.6.0": true,
+    "@vgpu/adapter-node@0.3.0": true
+  }
+}

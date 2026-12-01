@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "records": {
+    "Persona": {
+      "name": "string",
+      "voice": "string"
+    },
+    "Memory": {
+      "id": "string",
+      "user_id": "string",
+      "content": "string"
+    },
+    "Metrics": {
+      "session_cost": "number",
+      "daily_cost": "number",
+      "daily_cap": "number"
+    },
+    "Usage": {
+      "input_tokens": "integer",
+      "output_tokens": "integer",
+      "audio_seconds": "number"
+    },
+    "Call": {
+      "user_id": "string",
+      "session": "string",
+      "day": "string",
+      "port": "string",
+      "method": "string",
+      "latency_ms": "number",
+      "usage": "Usage",
+      "cost": "number",
+      "status": "string"
+    }
+  },
+  "events": {
+    "text_delta": {
+      "text": "string",
+      "speech_text": "string",
+      "sentence_index": "integer"
+    },
+    "emotion": {
+      "tag": "string",
+      "intensity": "number",
+      "sentence_index": "integer"
+    },
+    "gesture": {
+      "name": "string",
+      "sentence_index": "integer"
+    },
+    "message_break": {},
+    "audio_chunk": {
+      "data": "string",
+      "mime": "string",
+      "speech_text": "string",
+      "sentence_index": "integer"
+    },
+    "error": {
+      "code": "string",
+      "message": "string"
+    },
+    "turn_end": {
+      "final_text": "string",
+      "first_audio_ms": "number?",
+      "elapsed_ms": "number",
+      "cost": "number",
+      "metrics": "Metrics"
+    }
+  },
+  "ports": {
+    "LLMProvider": {
+      "stream": [
+        {
+          "messages": "string[]",
+          "persona": "Persona",
+          "memories": "Memory[]"
+        },
+        "stream:string"
+      ]
+    },
+    "STTProvider": {
+      "transcribe": [
+        {
+          "audio": "bytes"
+        },
+        "string"
+      ]
+    },
+    "TTSProvider": {
+      "stream": [
+        {
+          "text": "string",
+          "voice": "string"
+        },
+        "stream:bytes"
+      ]
+    },
+    "TurnDetector": {
+      "complete": [
+        {
+          "audio": "bytes"
+        },
+        "boolean"
+      ]
+    },
+    "MemoryStore": {
+      "add": [
+        {
+          "user_id": "string",
+          "content": "string"
+        },
+        "Memory"
+      ],
+      "search": [
+        {
+          "user_id": "string",
+          "query": "string"
+        },
+        "Memory[]"
+      ],
+      "update": [
+        {
+          "user_id": "string",
+          "id": "string",
+          "content": "string"
+        },
+        "Memory"
+      ],
+      "delete": [
+        {
+          "user_id": "string",
+          "id": "string"
+        },
+        "void"
+      ],
+      "list": [
+        {
+          "user_id": "string"
+        },
+        "Memory[]"
+      ]
+    },
+    "PersonaPackage": {
+      "load": [
+        {
+          "path": "string"
+        },
+        "Persona"
+      ]
+    },
+    "MetricsSink": {
+      "record": [
+        {
+          "call": "Call"
+        },
+        "void"
+      ],
+      "totals": [
+        {
+          "user_id": "string",
+          "session": "string",
+          "day": "string"
+        },
+        "number[]"
+      ]
+    }
+  }
+}

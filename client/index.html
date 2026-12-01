@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel=icon href=data:,><title>Vanya · Turn console</title><link rel="stylesheet" href="/src/console.css"></head>
+<body><a class="skip" href="#message">Compose a message</a><header><strong>Vanya</strong><span data-testid="connection" id="connection">Connecting</span></header>
+<main><h1>Turn console</h1><form id="composer"><label for="message">Message</label><div class="compose"><input id="message" data-testid="message" placeholder="Type a message" maxlength="8192" required autocomplete="off"><button data-testid="send" disabled>Send</button></div><small>Send /demo to include a recoverable audio error.</small></form>
+<section aria-label="Debug state" data-testid="debug-state"><dl><div><dt>State</dt><dd id="activity">idle</dd></div><div><dt>Session cost</dt><dd id="session">—</dd></div><div><dt>Daily cost</dt><dd id="daily">—</dd></div><div><dt>Daily cap</dt><dd id="cap">—</dd></div></dl></section>
+<section><h2>Event stream</h2><p id="empty">Waiting for a turn.</p><ol data-testid="events" id="events" aria-label="Received protocol events"></ol></section></main>
+<script type="module" src="/src/modules/debug/console.js"></script></body></html>

@@ -1,0 +1,3 @@
+[mcp_servers.tessl]
+command = 'C:\Users\gaosw\AppData\Local\Programs\Tessl\tessl.exe'
+args = ["mcp", "start"]

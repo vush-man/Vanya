@@ -1,0 +1,11 @@
+{
+  "name": "supabase/agent-skills-HEAD-skills-supabase-postgres-best-practices",
+  "version": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+  "summary": "Auto-generated plugin from GitHub (1 skill)",
+  "private": true,
+  "skills": {
+    "supabase-postgres-best-practices": {
+      "path": "SKILL.md"
+    }
+  }
+}
