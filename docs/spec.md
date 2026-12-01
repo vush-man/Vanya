@@ -78,7 +78,7 @@ vanya/
 └─ assets/                   # VRM, VRMA, ASSETS.md
 ```
 
-Client modules (renderer, avatar controller, emotion mapper, audio I/O, UI) talk over a small event bus and consume only protocol events, so a different renderer could reuse the same server unchanged. Use `pnpm` for the client, `uv` for the server, and one command (`make dev` or similar) to start everything.
+Client modules (renderer, avatar controller, emotion mapper, audio I/O, UI) talk over a small event bus and consume only protocol events, so a different renderer could reuse the same server unchanged. Use `pnpm` for the client, the named Conda environment `vanya` for the server, and one command (`make dev` or similar) to start everything.
 
 ### Module interfaces (each independently testable)
 

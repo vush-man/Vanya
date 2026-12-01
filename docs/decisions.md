@@ -1,7 +1,7 @@
 # Foundation decisions
 
 - The supplied document was named “Vanya — Revised Spec & Build Plan.md”. Its contents are preserved at the requested canonical path, `docs/spec.md`.
-- The development server serves the buildless client and WebSocket from one loopback origin. The pnpm script launches uv. The root npm files and installed vgpu dependency predate Phase 0 and are independent of the console.
+- The development server serves the buildless client and WebSocket from one loopback origin. The pnpm script launches Uvicorn with the Python from the active `vanya` Conda environment. The environment also supplies pnpm, Node.js, and GNU Make from conda-forge. The root npm files and installed vgpu dependency predate Phase 0 and are independent of the console.
 - Contract v1 uses a small JSON interface description. Its generator and the core contract tests run with the Python standard library. Output events are discriminated by type and carry a turn ID and version.
 - Phase 0 deltas contain one complete sentence with its display and speech spellings. Zero-based indices associate affect and audio with a sentence. The fake maps four spec spellings and emits standalone base64 WAVs. Playback, capture, avatar rendering, the full persona package and the additional avatar debug methods belong to later phases.
 - The fake's ordinary reply succeeds. The reserved input `/demo` adds a sentence for which synthesis deliberately fails. This exercises error recovery and all seven wire events in one turn.

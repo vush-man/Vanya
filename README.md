@@ -4,13 +4,15 @@ Vanya is a voice-first 3D companion. Phase 0 provides a local turn console and a
 
 ## Run locally
 
-Install GNU Make, pnpm, uv and a supported Python (3.11+). Start in the repository root.
+From the repository root, install the server dependencies, GNU Make, Node.js and pnpm into the named Conda environment `vanya`. Run the setup command again to update an existing environment.
 
 ```sh
+conda env update --name vanya --file environment.yml
+conda activate vanya
 make dev
 ```
 
-Open http://127.0.0.1:8000. Send **/demo** to see all seven event types, including a simulated synthesis failure and recovery. Send ordinary text for a successful turn. The client has no build dependencies. Its pnpm dev script starts the uv-managed FastAPI process, which serves both the page and WebSocket at one origin. On systems without Make, run `pnpm --dir client run dev`.
+Open http://127.0.0.1:8000. Send **/demo** to see all seven event types, including a simulated synthesis failure and recovery. Send ordinary text for a successful turn. The client has no build dependencies. Its pnpm dev script starts FastAPI with the active environment’s Python and serves both the page and WebSocket at one origin. In a shell without activation, use `conda run --no-capture-output --name vanya make dev`.
 
 Copy `.env.example` to `.env` to override the server's daily cap or metrics database. All costs are simulated USD. Each WebSocket connection starts a session. Daily totals survive restarts in SQLite. The demo uses one server worker.
 

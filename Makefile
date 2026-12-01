@@ -2,7 +2,7 @@
 dev:
 	pnpm --dir client run dev
 test:
-	uv run --project server python -m unittest discover -s contract-tests -v
+	python -m unittest discover -s contract-tests -v
 generate:
 	python protocol/generate.py
 browser:
