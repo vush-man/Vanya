@@ -12,3 +12,4 @@ dependencies:
   - make
   - nodejs=22
   - pnpm=10.15.1
+  - google-genai>=2,<4

@@ -3,7 +3,9 @@
   "records": {
     "Persona": {
       "name": "string",
-      "voice": "string"
+      "voice": "string",
+      "system_prompt": "string",
+      "allowed_tags": "string[]"
     },
     "Memory": {
       "id": "string",
@@ -30,6 +32,12 @@
       "usage": "Usage",
       "cost": "number",
       "status": "string"
+    },
+    "LLMChunk": {
+      "text": "string",
+      "input_tokens": "integer?",
+      "output_tokens": "integer?",
+      "cached_tokens": "integer?"
     }
   },
   "events": {
@@ -74,7 +82,7 @@
           "persona": "Persona",
           "memories": "Memory[]"
         },
-        "stream:string"
+        "stream:LLMChunk"
       ]
     },
     "STTProvider": {
@@ -161,6 +169,23 @@
           "day": "string"
         },
         "number[]"
+      ],
+      "reserve": [
+        {
+          "ticket": "string",
+          "user_id": "string",
+          "day": "string",
+          "amount": "number",
+          "cap": "number"
+        },
+        "boolean"
+      ],
+      "settle": [
+        {
+          "ticket": "string",
+          "call": "Call"
+        },
+        "void"
       ]
     }
   }

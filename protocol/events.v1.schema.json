@@ -9,11 +9,22 @@
         },
         "voice": {
           "type": "string"
+        },
+        "system_prompt": {
+          "type": "string"
+        },
+        "allowed_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
         "name",
-        "voice"
+        "voice",
+        "system_prompt",
+        "allowed_tags"
       ],
       "additionalProperties": false
     },
@@ -118,6 +129,51 @@
         "usage",
         "cost",
         "status"
+      ],
+      "additionalProperties": false
+    },
+    "LLMChunk": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "input_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cached_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "text",
+        "input_tokens",
+        "output_tokens",
+        "cached_tokens"
       ],
       "additionalProperties": false
     },

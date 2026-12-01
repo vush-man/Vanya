@@ -16,6 +16,8 @@ def typename(name, lang):
     return types.get(name, (name, name))[lang]
 
 def schema(name):
+    if name.endswith("[]"):
+        return {"type": "array", "items": schema(name[:-2])}
     if name.endswith("?"):
         return {"anyOf": [schema(name[:-1]), {"type": "null"}]}
     if name in types:

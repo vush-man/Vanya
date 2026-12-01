@@ -1,5 +1,17 @@
 {
-  "llm": {"input_tokens": 0.000001, "output_tokens": 0.000002},
-  "stt": {"audio_seconds": 0.0001},
-  "tts": {"audio_seconds": 0.0002}
+  "llm": {
+    "input_tokens": 1e-06,
+    "output_tokens": 2e-06
+  },
+  "stt": {
+    "audio_seconds": 0.0001
+  },
+  "tts": {
+    "audio_seconds": 0.0002
+  },
+  "gemini-3.1-flash-lite": {
+    "input_tokens": 2.5e-07,
+    "cached_tokens": 2.5000000000000002e-08,
+    "output_tokens": 1.5e-06
+  }
 }

@@ -5,6 +5,11 @@ import wave
 from datetime import datetime, timezone
 from functools import wraps
 from inspect import signature
+from uuid import uuid4
+import json
+
+class RequestNotSent(Exception):
+    pass
 
 class BudgetExceeded(Exception):
     pass
@@ -43,16 +48,26 @@ class Meter:
                     call = dict(user_id="local", session=session, day=day(), port=port, method=name,
                                 usage=dict(input_tokens=0, output_tokens=0, audio_seconds=0.0),
                                 cost=0.0, status="ok")
-                    if port in meter.prices and (await meter.totals(session))["daily_cost"] >= meter.cap:
+                    model = getattr(target, "model", None)
+                    rates = meter.prices[model or port] if model or port in meter.prices else {}
+                    bound = signature(method).bind(*args, **kwargs).arguments
+                    if port == "llm":
+                        if model:
+                            ceiling = target.input_limit * rates["input_tokens"] + target.output_limit * rates["output_tokens"]
+                        else:
+                            call["usage"]["input_tokens"] = len(json.dumps(bound, ensure_ascii=False).split())
+                            ceiling = call["usage"]["input_tokens"] * rates["input_tokens"] + 128 * rates["output_tokens"]
+                    elif port == "stt":
+                        call["usage"]["audio_seconds"] = seconds(bound["audio"])
+                        ceiling = call["usage"]["audio_seconds"] * rates["audio_seconds"]
+                    elif port == "tts":
+                        ceiling = 0.1 * rates["audio_seconds"]  # Fixed fake WAV duration
+                    else:
+                        ceiling = 0
+                    call.update(ticket=uuid4().hex, model=model, ceiling=ceiling, confirmed=False)
+                    if rates and not await meter.sink.reserve(call["ticket"], "local", call["day"], ceiling, meter.cap):
                         await meter.sink.record(dict(call, status="blocked", latency_ms=0.0))
                         raise BudgetExceeded()
-                    if port == "llm":
-                        bound = signature(method).bind(*args, **kwargs).arguments
-                        messages, persona, memories = (bound[k] for k in ("messages", "persona", "memories"))
-                        call["usage"]["input_tokens"] = len(" ".join([*messages, *persona.values(),
-                            *(m["content"] for m in memories)]).split())
-                    elif port == "stt":
-                        call["usage"]["audio_seconds"] = seconds(signature(method).bind(*args, **kwargs).arguments["audio"])
                     meter.price(call)
                     meter.active.append(call)
                     return call
@@ -60,7 +75,11 @@ class Meter:
                 async def finish(call, started):
                     call["latency_ms"] = (time.perf_counter() - started) * 1000
                     meter.active.remove(call)
-                    await meter.sink.record(call)
+                    if call["model"] and call["status"] != "not_sent" and (not call["confirmed"] or call["status"] != "ok"):
+                        call.update(cost=0.0, status="awaiting_usage")
+                        await meter.sink.record(call)
+                        return  # Keep the durable hold until usage can be reconciled.
+                    await meter.sink.settle(call["ticket"], call)
 
                 @wraps(method)
                 async def stream(*args, **kwargs):
@@ -69,11 +88,20 @@ class Meter:
                     try:
                         async for item in method(*args, **kwargs):
                             if port == "llm":
-                                call["usage"]["output_tokens"] += len(item.split())
+                                if call["model"]:
+                                    call["confirmed"] = item["input_tokens"] is not None and item["output_tokens"] is not None
+                                    if call["confirmed"]:
+                                        call["usage"].update(input_tokens=item["input_tokens"], output_tokens=item["output_tokens"],
+                                                             cached_tokens=item["cached_tokens"] or 0)
+                                else:
+                                    call["usage"]["output_tokens"] += len(item["text"].split())
                             if port == "tts":
                                 call["usage"]["audio_seconds"] += seconds(item)
                             meter.price(call)
                             yield item
+                    except RequestNotSent:
+                        call["status"] = "not_sent"
+                        raise
                     except BaseException:
                         call["status"] = "interrupted"
                         raise
@@ -95,5 +123,6 @@ class Meter:
         return Measured()
 
     def price(self, call):
-        rates = self.prices.get(call["port"], {})
+        rates = self.prices.get(call.get("model") or call["port"], {})
         call["cost"] = sum(rates.get(unit, 0) * count for unit, count in call["usage"].items())
+        call["cost"] -= call["usage"].get("cached_tokens", 0) * rates.get("input_tokens", 0)

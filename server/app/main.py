@@ -8,14 +8,21 @@ from fastapi.staticfiles import StaticFiles
 from .core.metrics import Meter
 from .core.registry import ROOT, PRICES, configured
 from .session import serve
+from .avatar import mount_assets
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .stages.conversation import STAGES
 
 load_dotenv(ROOT / ".env")
 cfg = yaml.safe_load((ROOT / "server/config.yaml").read_text())
 adapters = configured(cfg)
 meter = Meter(adapters.pop("metrics"), PRICES, float(os.getenv("VANYA_DAILY_CAP", cfg["daily_cap"])))
-stages = [STAGES[key] for key in cfg["stages"]]
+stage_names = cfg["stages"]
+if getattr(adapters["llm"], "model", None):
+    stage_names = [name for name in stage_names if name != "tts"]  # Phase 1 paid path is text-only.
+stages = [STAGES[key] for key in stage_names]
 app = FastAPI(title="Vanya")
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+mount_assets(app)
 
 @app.websocket("/ws/v1")
 async def websocket(socket: WebSocket):

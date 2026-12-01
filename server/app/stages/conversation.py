@@ -3,6 +3,7 @@ import re
 from contextlib import aclosing
 
 from server.app.core.metrics import BudgetExceeded
+from .tags import tags
 
 async def turn(stream, ctx):
     async for item in stream:
@@ -19,62 +20,50 @@ async def stt(stream, ctx):
 async def llm(stream, ctx):
     async for item in stream:
         persona = await ctx.persona.load(ctx.persona_path)
+        ctx.allowed_tags = persona["allowed_tags"]
+        ctx.user_text = item["text"]
         ctx.voice = persona["voice"]
         try:
             memories = await ctx.memory.search("local", item["text"])
         except Exception:
             memories = []
             yield {"type":"error", "code":"memory_unavailable","message":"Continuing without memories."}
-        async with aclosing(ctx.llm.stream([item["text"]], persona, memories)) as tokens:
+        async with aclosing(ctx.llm.stream([*ctx.history, item["text"]], persona, memories)) as tokens:
             async for token in tokens:
-                yield {"token": token}
-
-async def tags(stream, ctx):
-    pending = ""
-    async for item in stream:
-        if "token" not in item:
-            yield item
-            continue
-        pending += item["token"]
-        while pending:
-            text, bracket, tail = pending.partition("[")
-            if text:
-                yield {"fragment": text}
-            if not bracket:
-                pending = ""
-                break
-            tag, close, rest = tail.partition("]")
-            if not close:
-                pending = "[" + tail
-                break
-            pending = rest
-            if tag in {"happy","tease","curious","neutral","surprised","sad","embarrassed"}:
-                yield dict(type="emotion", tag=tag, intensity=0.8)
-            elif tag in {"gesture:nod","gesture:wave","gesture:shrug","gesture:think"}:
-                yield dict(type="gesture", name=tag.split(":")[1])
-            elif tag == "break":
-                yield dict(type="message_break")
+                if token["text"]:
+                    yield {"token": token["text"]}
 
 async def sentences(stream, ctx):
-    buf, index = "", 0
+    buf, index, controls = "", 0, []
+    def sentence(text):
+        nonlocal index
+        result = [dict(e, sentence_index=index) for e in controls]
+        controls.clear()
+        result.append(dict(type="text_delta", text=text.strip(), sentence_index=index))
+        index += 1
+        return result
+
     async for item in stream:
         if "fragment" in item:
             buf += item["fragment"]
-            while match := re.search(r"[.!?]+", buf):
-                cut = match.end()
-                yield dict(type="text_delta", text=buf[:cut].strip(), sentence_index=index)
-                index += 1
-                buf = buf[cut:]
+            while match := re.search(r"[.!?]+(?=[^.!?])", buf):
+                for event in sentence(buf[:match.end()]):
+                    yield event
+                buf = buf[match.end():]
         else:
-            if buf.strip():
-                yield dict(type="text_delta", text=buf.strip(), sentence_index=index)
-                index += 1
-            buf = ""
-            if item["type"] in ("emotion","gesture"):
-                item = dict(item, sentence_index=index)
-            yield item
+            boundary = item["type"] == "message_break" or re.search(r"[.!?]\s*$", buf)
+            if boundary and buf.strip():
+                for event in sentence(buf):
+                    yield event
+                buf = ""
+            if item["type"] in ("emotion", "gesture"):
+                controls.append(item)
+            else:
+                controls.clear()
+                yield item
     if buf.strip():
-        yield dict(type="text_delta", text=buf.strip(), sentence_index=index)
+        for event in sentence(buf):
+            yield event
 
 async def speech(stream, ctx):
     fixes = {"nhi":"nahi", "kr":"kar", "hu":"hoon", "ig":"I guess"}

@@ -1,1 +1,13 @@
-{"name":"vanya-console","version":"0.1.0","private":true,"packageManager":"pnpm@10.15.1","scripts":{"dev":"cd .. && python -m uvicorn server.app.main:app --host 127.0.0.1 --port 8000"}}
+{
+  "name": "vanya-console",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.15.1",
+  "scripts": {
+    "dev": "cd .. && python -m uvicorn server.app.main:app --host 127.0.0.1 --port 8000"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "@pixiv/three-vrm": "3.4.2"
+  }
+}

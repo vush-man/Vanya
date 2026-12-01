@@ -1,5 +1,21 @@
 {
-  "adapters": {"llm":"fake","stt":"fake","tts":"fake","turn":"fake","memory":"fake","persona":"fake","metrics":"fake"},
-  "stages": ["turn", "stt", "llm", "tags", "sentences", "speech", "tts"],
-  "daily_cap": 1.0
+  "adapters": {
+    "llm": "auto",
+    "stt": "fake",
+    "tts": "fake",
+    "turn": "fake",
+    "memory": "fake",
+    "persona": "package",
+    "metrics": "fake"
+  },
+  "stages": [
+    "turn",
+    "stt",
+    "llm",
+    "tags",
+    "sentences",
+    "speech",
+    "tts"
+  ],
+  "daily_cap": 0.3
 }

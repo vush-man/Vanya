@@ -1,0 +1,74 @@
+{
+  "neutral": {
+    "weights": {},
+    "tilt": 0,
+    "pitch": 0,
+    "gaze": 0,
+    "lean": 0
+  },
+  "happy": {
+    "weights": {
+      "happy": 1
+    },
+    "tilt": -4,
+    "pitch": -2,
+    "gaze": 0,
+    "lean": 0
+  },
+  "sad": {
+    "weights": {
+      "sad": 1
+    },
+    "tilt": 4,
+    "pitch": 9,
+    "gaze": -0.08,
+    "lean": 5
+  },
+  "curious": {
+    "weights": {
+      "surprised": 0.38,
+      "relaxed": 0.12
+    },
+    "tilt": 13,
+    "pitch": 2,
+    "gaze": 0.15,
+    "lean": -5
+  },
+  "surprised": {
+    "weights": {
+      "surprised": 1
+    },
+    "tilt": 0,
+    "pitch": -6,
+    "gaze": 0,
+    "lean": 4
+  },
+  "tease": {
+    "weights": {
+      "happy": 0.48,
+      "blinkLeft": 0.6
+    },
+    "tilt": -11,
+    "pitch": -3,
+    "gaze": -0.16,
+    "lean": 0
+  },
+  "angry": {
+    "weights": {
+      "angry": 1
+    },
+    "tilt": -2,
+    "pitch": 5,
+    "gaze": 0,
+    "lean": 0
+  },
+  "relaxed": {
+    "weights": {
+      "relaxed": 1
+    },
+    "tilt": 3,
+    "pitch": 2,
+    "gaze": 0,
+    "lean": 0
+  }
+}

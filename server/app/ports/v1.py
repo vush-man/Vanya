@@ -4,6 +4,8 @@ from typing import AsyncIterator, Literal, Protocol, TypedDict
 class Persona(TypedDict):
     name: str
     voice: str
+    system_prompt: str
+    allowed_tags: list[str]
 
 class Memory(TypedDict):
     id: str
@@ -30,6 +32,12 @@ class Call(TypedDict):
     usage: Usage
     cost: float
     status: str
+
+class LLMChunk(TypedDict):
+    text: str
+    input_tokens: int | None
+    output_tokens: int | None
+    cached_tokens: int | None
 
 class TextDelta(TypedDict):
     version: Literal[1]
@@ -88,7 +96,7 @@ class TurnEnd(TypedDict):
 Event = TextDelta | Emotion | Gesture | MessageBreak | AudioChunk | Error | TurnEnd
 
 class LLMProvider(Protocol):
-    def stream(self, messages: list[str], persona: Persona, memories: list[Memory]) -> AsyncIterator[str]: ...
+    def stream(self, messages: list[str], persona: Persona, memories: list[Memory]) -> AsyncIterator[LLMChunk]: ...
 
 class STTProvider(Protocol):
     async def transcribe(self, audio: bytes) -> str: ...
@@ -112,3 +120,5 @@ class PersonaPackage(Protocol):
 class MetricsSink(Protocol):
     async def record(self, call: Call) -> None: ...
     async def totals(self, user_id: str, session: str, day: str) -> list[float]: ...
+    async def reserve(self, ticket: str, user_id: str, day: str, amount: float, cap: float) -> bool: ...
+    async def settle(self, ticket: str, call: Call) -> None: ...

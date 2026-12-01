@@ -1,7 +1,23 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel=icon href=data:,><title>Vanya · Turn console</title><link rel="stylesheet" href="/src/console.css"></head>
-<body><a class="skip" href="#message">Compose a message</a><header><strong>Vanya</strong><span data-testid="connection" id="connection">Connecting</span></header>
-<main><h1>Turn console</h1><form id="composer"><label for="message">Message</label><div class="compose"><input id="message" data-testid="message" placeholder="Type a message" maxlength="8192" required autocomplete="off"><button data-testid="send" disabled>Send</button></div><small>Send /demo to include a recoverable audio error.</small></form>
-<section aria-label="Debug state" data-testid="debug-state"><dl><div><dt>State</dt><dd id="activity">idle</dd></div><div><dt>Session cost</dt><dd id="session">—</dd></div><div><dt>Daily cost</dt><dd id="daily">—</dd></div><div><dt>Daily cap</dt><dd id="cap">—</dd></div></dl></section>
-<section><h2>Event stream</h2><p id="empty">Waiting for a turn.</p><ol data-testid="events" id="events" aria-label="Received protocol events"></ol></section></main>
-<script type="module" src="/src/modules/debug/console.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Talk with Vanya, an expressive avatar companion.">
+<link rel="icon" href="data:,"><title>Vanya</title><link rel="stylesheet" href="/src/console.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/addons/","@pixiv/three-vrm":"/vendor/vrm/three-vrm.module.js"}}</script>
+</head>
+<body><a class="skip" href="#message" data-testid="skip">Compose a message</a>
+<header data-testid="header"><h1 data-testid="title">Vanya</h1><div><span id="connection" data-testid="connection" role="status">Connecting</span>
+<button id="toggle" data-testid="debug-toggle" aria-expanded="false" aria-controls="debug">Debug</button></div></header>
+<main data-testid="companion">
+<section class="portrait" data-testid="portrait" aria-label="Vanya's avatar"><canvas id="avatar" data-testid="avatar" aria-label="Vanya. Drag to rotate, scroll to zoom."></canvas><p id="avatar-status" data-testid="avatar-status" role="status">Loading avatar…</p></section>
+<section class="conversation" data-testid="chat" aria-label="Conversation"><div id="messages" data-testid="bubbles" role="log" aria-live="polite"></div>
+<p id="typing" data-testid="typing" hidden>Vanya is typing…</p>
+<form id="composer" data-testid="composer"><label for="message" data-testid="message-label">Message Vanya</label>
+<div class="compose"><input id="message" data-testid="message" maxlength="8192" autocomplete="off" placeholder="What's on your mind?" required><button data-testid="send" disabled>Send</button></div></form></section>
+<aside id="debug" data-testid="debug-state" hidden><h2 data-testid="debug-title">Session details</h2><dl data-testid="metrics">
+<div><dt>State</dt><dd data-testid="activity" id="activity">idle</dd></div><div><dt>Emotion</dt><dd data-testid="emotion" id="emotion">neutral</dd></div>
+<div><dt>Session cost</dt><dd data-testid="session-cost" id="session">—</dd></div><div><dt>Daily cost</dt><dd data-testid="daily-cost" id="daily">—</dd></div>
+<div><dt>Daily cap</dt><dd data-testid="daily-cap" id="cap">—</dd></div><div><dt>Turn latency</dt><dd data-testid="latency" id="latency">—</dd></div>
+</dl><ol id="events" data-testid="events" aria-label="Protocol events"></ol></aside>
+</main><script type="module" src="/src/modules/debug/console.js"></script></body></html>

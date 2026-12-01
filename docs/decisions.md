@@ -9,3 +9,13 @@
 - Each connection owns one session and processes turns serially. The in-memory fake memory store implements user-scoped CRUD. Full memory records, extraction, retrieval scoring, and persistence are Phase 3.
 - The VRM's embedded terms disable redistribution. The supplied file was moved to `assets/vanya.vrm` and excluded from Git. Its author and metadata are transcribed in `assets/ASSETS.md`. Asset provenance for preset components remains open.
 - Browser evidence stays local under `docs/evidence/phase0/` to honor the screenshot rule.
+
+## Phase 1
+
+- Use Three.js r180 and three-vrm 3.4.2 from the local pnpm installation. Serve the configured VRM as one file on the loopback development origin. The avatar package and its textures stay out of Git. Keep the text path available when WebGL, the package or the VRM is missing.
+- Use the exported surprised preset; approximate curious and tease with pose recipes. Blink, gaze, sway, breath and head motion have separate channels. Pose targets blend over time, hold briefly and decay.
+- Stream chat at sentence boundaries, preserve the display spelling, and insert a 320 ms pause at a bubble break. Strip malformed bracket groups. An unclosed tag ends at a newline or end of stream. Reserve square brackets for protocol controls.
+- Use the package loader for both modes. Keep the last 12 completed exchanges per WebSocket. LLM messages alternate user and model, starting with user. The v1 WebSocket event shape is unchanged; the in-process LLM result now includes cumulative usage when available.
+- Choose Gemini automatically when a server credential is configured. Set VANYA_LLM=fake for reproducible tests. The Gemini path is text-only. The fake path retains the Phase 0 fixed WAV fixture. Debug speak() returns false until playback exists.
+- Use standard text-only Gemini 3.1 Flash-Lite, one candidate, no tools, 256 maximum output tokens and one request attempt. Rates per million tokens are $0.25 input, $0.025 cached input and $1.50 output including thinking. [Google pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite)
+- To guarantee a worst-case bound without a second API round trip, reserve the model?s full 1,048,576-token input limit plus the configured output limit ($0.262528). The default UTC daily cap is $0.30. This deliberately limits concurrency and may refuse a short turn near the cap. SQLite admits calls atomically across sessions and restarts. A final usage receipt replaces the hold; an ambiguous interruption retains the hold through that UTC day. A confirmed connection failure releases it. [Model limits](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite)

@@ -1,55 +1,96 @@
 import { publish, subscribe } from "../../core/bus.js";
+import { createChat } from "../chat-ui/bubbles.js";
 const el = id => document.getElementById(id);
-const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/v1`);
-const state = { connection: "connecting", activity: "idle", events: 0 };
-let metrics = { session_cost: 0, daily_cost: 0, daily_cap: null };
+const chat = createChat(el("messages"));
+const state = { connection: "connecting", activity: "idle", emotion: "neutral", events: 0, avatar: "loading" };
+let metrics = { session_cost: 0, daily_cost: 0, daily_cap: null, latency_ms: null };
+let recipes = {};
+let decay;
 const money = value => "$" + value.toFixed(6);
 function render() {
-  el("connection").textContent = state.connection;
   el("activity").textContent = state.activity;
+  el("emotion").textContent = state.emotion;
+  el("connection").textContent = state.connection;
   el("composer").querySelector("button").disabled = state.connection !== "connected" || state.activity !== "idle";
 }
+async function loadAvatar() {
+  recipes = await (await fetch("/emotion-recipes")).json();
+  if (!(await fetch("/avatar.vrm", { method: "HEAD" })).ok)
+    throw Error("Avatar missing. Set VANYA_AVATAR_PATH to your local VRM file.");
+  const { mountAvatar } = await import("../renderer/avatar.js");
+  await mountAvatar(el("avatar"));
+  state.avatar = "ready";
+  el("avatar-status").hidden = true;
+}
+loadAvatar().catch(error => {
+  state.avatar = "unavailable";
+  el("avatar-status").textContent = error.message.startsWith("Avatar missing") ? error.message :
+    "Avatar unavailable. Check the renderer dependencies and WebGL support.";
+  console.error(error);
+});
+const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/v1`);
 function sendText(text) {
-  if (state.connection !== "connected" || state.activity !== "idle") throw Error("Console is busy or disconnected.");
+  if (state.connection !== "connected" || state.activity !== "idle") throw Error("Wait for the current turn.");
   if (typeof text !== "string" || !text.trim() || text.trim().length > 8192) throw Error("Enter 1–8192 characters.");
   socket.send(JSON.stringify({ text }));
+  chat.sent(text.trim());
   state.activity = "thinking";
+  el("typing").hidden = false;
   render();
 }
-window.__vanya = { sendText, getState: () => ({ ...state }), getMetrics: () => ({ ...metrics }) };
+function setEmotion(tag) {
+  if (!Object.hasOwn(recipes, tag)) return false;
+  publish({ version: 1, turn_id: "preview", type: "emotion", tag, intensity: 1, sentence_index: 0 });
+  return true;
+}
+window.__vanya = { sendText, setEmotion, speak: () => false,
+  getState: () => ({ ...state }), getMetrics: () => ({ ...metrics }) };
 socket.onopen = () => { state.connection = "connected"; render(); };
-socket.onclose = () => { state.connection = "disconnected"; state.activity = "idle"; render(); };
-socket.onmessage = e => publish(JSON.parse(e.data));
+socket.onclose = () => { state.connection = "disconnected"; state.activity = "idle"; el("typing").hidden = true; render(); };
+let pending = Promise.resolve();
+socket.onmessage = e => {
+  const event = JSON.parse(e.data);
+  pending = pending.then(async () => {
+    publish(event);
+    if (event.type === "message_break") await new Promise(resolve => setTimeout(resolve, 320));
+  });
+};
 subscribe(event => {
   const row = document.createElement("li");
   row.dataset.event = event.type;
-  const type = document.createElement("code");
-  type.textContent = event.type;
-  const detail = document.createElement("span");
-  const descriptions = {
-    text_delta: event.text, emotion: event.tag, gesture: event.name, message_break: "Next bubble",
-    audio_chunk: `Sentence ${event.sentence_index + 1} · ${event.speech_text}`,
-    error: event.message, turn_end: event.final_text
-  };
-  detail.textContent = descriptions[event.type];
-  row.append(type, detail);
+  row.dataset.testid = "event";
+  row.textContent = event.type + (event.type === "text_delta" ? " · " + event.text : "");
   el("events").append(row);
-  el("empty").hidden = true;
   state.events++;
-  if (event.type === "audio_chunk") state.activity = "speaking";
-  if (event.type === "error" && event.code === "invalid_input") state.activity = "idle";
+  if (event.type === "emotion") {
+    state.emotion = event.tag;
+    clearTimeout(decay);
+    decay = setTimeout(() => { state.emotion = "neutral"; render(); }, 5000);
+  }
+  if (event.type === "message_break") { chat.split(); el("typing").hidden = false; }
+  if (event.type === "text_delta") { chat.text(event.text); state.activity = "replying"; el("typing").hidden = true; }
+  if (event.type === "error") {
+    chat.error(event.message);
+    if (event.code === "invalid_input") { state.activity = "idle"; el("typing").hidden = true; }
+  }
   if (event.type === "turn_end") {
+    el("typing").hidden = true;
     state.activity = "idle";
-    metrics = event.metrics;
+    metrics = { ...event.metrics, latency_ms: event.elapsed_ms };
     el("session").textContent = money(metrics.session_cost);
     el("daily").textContent = money(metrics.daily_cost);
     el("cap").textContent = money(metrics.daily_cap);
+    el("latency").textContent = Math.round(event.elapsed_ms) + " ms";
   }
   render();
 });
+el("toggle").onclick = () => {
+  el("debug").hidden = !el("debug").hidden;
+  el("toggle").setAttribute("aria-expanded", String(!el("debug").hidden));
+};
 el("composer").onsubmit = e => {
   e.preventDefault();
-  if (!el("message").value.trim()) return;
+  if (!el("message").value.trim() || state.activity !== "idle") return;
   sendText(el("message").value);
   el("message").value = "";
 };

@@ -7,4 +7,4 @@ class FakeLLM:
             pieces.append(" [tease]Note kr leti hu.")
         for piece in pieces:
             await asyncio.sleep(0.015)
-            yield piece
+            yield dict(text=piece, input_tokens=None, output_tokens=None, cached_tokens=None)

@@ -2,6 +2,8 @@
 export interface Persona {
   name: string;
   voice: string;
+  system_prompt: string;
+  allowed_tags: string[];
 }
 export interface Memory {
   id: string;
@@ -28,6 +30,12 @@ export interface Call {
   usage: Usage;
   cost: number;
   status: string;
+}
+export interface LLMChunk {
+  text: string;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  cached_tokens: number | null;
 }
 export interface TextDelta {
   version: 1;
@@ -85,7 +93,7 @@ export interface TurnEnd {
 }
 export type Event = TextDelta | Emotion | Gesture | MessageBreak | AudioChunk | Error | TurnEnd;
 export interface LLMProvider {
-  stream(messages: string[], persona: Persona, memories: Memory[]): AsyncIterable<string>;
+  stream(messages: string[], persona: Persona, memories: Memory[]): AsyncIterable<LLMChunk>;
 }
 export interface STTProvider {
   transcribe(audio: Uint8Array): Promise<string>;
@@ -109,4 +117,6 @@ export interface PersonaPackage {
 export interface MetricsSink {
   record(call: Call): Promise<void>;
   totals(user_id: string, session: string, day: string): Promise<number[]>;
+  reserve(ticket: string, user_id: string, day: string, amount: number, cap: number): Promise<boolean>;
+  settle(ticket: string, call: Call): Promise<void>;
 }

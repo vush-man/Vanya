@@ -21,8 +21,8 @@ def parse(message):
         return {"audio": audio}
     raise ValueError()
 
-async def serve(receive_text, send_json, adapters, meter, stages):
-    session = uuid4().hex
+async def serve(receive_text, send_json, adapters, meter, stages, session=None):
+    session = session or uuid4().hex
     ports = Ports(**{p: meter.wrap(p, obj, session) for p, obj in adapters.items()},
                   persona_path=str(ROOT / "personas/vanya"))
     runner = Orchestrator(ports, stages, lambda: meter.totals(session))
